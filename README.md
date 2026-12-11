@@ -66,15 +66,28 @@ Executar os testes:
 O histórico é mantido em memória e não sobrevive ao reinício do servidor. Tempos,
 sensores, avarias e verificações são simulações, não medições físicas.
 
+A execução `python app.py` inicia um ciclo temporal virtual independente dos pedidos
+HTTP. A central é por processo; servidores com múltiplos workers não partilham o
+estado. O reloader está desativado. Outros servidores WSGI exigem arranque e paragem
+explícitos de `runtime` num único processo: ver [arquitetura](docs/ARCHITECTURE.md).
+
+As chamadas exteriores distinguem subida e descida. A avaria tem de ser libertada
+antes do reset; se houver chamadas pendentes, seleciona uma chamada para retomar.
+Após uma paragem entre pisos, elimina a avaria, faz reset e usa o comando de
+referenciação virtual para regressar ao último piso confirmado, com as portas
+fechadas. Seleciona uma chamada para retomar o atendimento.
+
 ## Estrutura principal
 
 - `app.py` — aplicação Flask e API local.
 - `controller/elevator.py` — lógica e estado da simulação.
+- `controller/runtime.py` — atualização temporal no processo do simulador.
 - `frontend/` — código React e estilos Tailwind do painel de supervisão.
 - `templates/` — páginas do simulador e guia.
 - `static/` — ficheiros compilados do painel, guia e traduções.
 - `tests/` — testes da lógica.
 - [`AI_CONTEXT.md`](./AI_CONTEXT.md) — briefing detalhado para continuar o projeto noutro chat.
+- [`docs/STATE_MACHINE.md`](./docs/STATE_MACHINE.md) e [`docs/SAFETY_LOGIC.md`](./docs/SAFETY_LOGIC.md) — comportamento e limites simulados.
 
 ## Alterar o painel React
 

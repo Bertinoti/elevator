@@ -28,8 +28,9 @@ como equipamento de segurança certificado.
 
 ## Estado confirmado do software
 
-O repositório contém uma aplicação Flask com frontend HTML, CSS e JavaScript. O ambiente
-local usado anteriormente é Windows, com Python 3.12 e uma `.venv` no projeto.
+O repositório contém uma aplicação Flask, painel React/Vite/Tailwind, guia didático
+com JavaScript e página React de manutenção. O ambiente local usado anteriormente é
+Windows, com Python 3.12 e uma `.venv` no projeto.
 
 Funcionalidades existentes:
 
@@ -43,9 +44,12 @@ Funcionalidades existentes:
 - Bloqueio e registo de falhas quando as condições configuradas não são satisfeitas.
 - Avarias simuladas de sobrecarga, motor/variador, sensor de posição, encravamento e
   emergência.
-- Histórico detalhado e cronológico de chamadas, verificações, decisões e movimento.
-  Só mantém os últimos 50 eventos em memória; reiniciar o servidor ou a simulação
+- Histórico cronológico limitado a 500 eventos em memória; reiniciar o servidor
   elimina esse histórico.
+- Ciclo virtual autónomo iniciado por `python app.py`; outros modos WSGI e múltiplos
+  processos têm limitações documentadas em `docs/ARCHITECTURE.md`.
+- Chamadas exteriores seletivas por direção, obstáculo virtual, avarias retidas e
+  referenciação virtual manual ao último piso confirmado após paragem entre pisos.
 - Página `/passo-a-passo` com cenários configuráveis e avanço por botão, uma etapa de
   cada vez.
 - Interface em português, inglês e espanhol; a preferência fica no `localStorage`.
@@ -91,7 +95,8 @@ Testes:
 - `app.py` — páginas Flask e rotas da API.
 - `controller/elevator.py` — estado, máquina de estados, verificações, temporizadores e
   histórico da cabina virtual.
-- `templates/index.html` e `static/js/elevator.js` — supervisão virtual.
+- `frontend/main.jsx` e `templates/index.html` — supervisão virtual; `static/js/elevator.js`
+  é código anterior não carregado pelo painel atual.
 - `templates/walkthrough.html` e `static/js/walkthrough.js` — guia didático.
 - `static/js/i18n.js` — traduções PT/EN/ES.
 - `tests/test_elevator.py` — testes da lógica.

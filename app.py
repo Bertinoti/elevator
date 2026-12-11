@@ -2,10 +2,12 @@ from flask import Flask, jsonify, render_template, request
 from pathlib import Path
 
 from controller.elevator import Elevator
+from controller.runtime import SimulationRuntime
 
 
 app = Flask(__name__)
 elevator = Elevator()
+runtime = SimulationRuntime(elevator)
 
 
 @app.get("/")
@@ -30,20 +32,27 @@ def maintenance():
 
 @app.get("/api/state")
 def get_state():
-    elevator.tick()
     return jsonify(elevator.snapshot())
 
 
 @app.post("/api/call")
 def add_call():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Corpo JSON invalido"}), 400
     try:
+        if isinstance(data.get("floor"), bool) or not isinstance(data.get("floor"), (int, str)):
+            raise ValueError()
         floor = int(data["floor"])
     except (KeyError, TypeError, ValueError):
         return jsonify({"error": "Piso invalido"}), 400
 
     direction = data.get("direction")
-    cabin = bool(data.get("cabin", False))
+    cabin = data.get("cabin", False)
+    if not 1 <= floor <= elevator.FLOOR_COUNT or type(cabin) is not bool or direction not in (None, 'up', 'down', 'any'):
+        return jsonify({"error": "Chamada invalida"}), 400
+    if not cabin and ((floor == 1 and direction == 'down') or (floor == elevator.FLOOR_COUNT and direction == 'up')):
+        return jsonify({"error": "Direcao invalida para o piso"}), 400
     elevator.call(floor, direction=direction, cabin=cabin)
     return jsonify(elevator.snapshot())
 
@@ -60,11 +69,24 @@ def close_door():
     return jsonify(elevator.snapshot())
 
 
+@app.post("/api/door/obstacle")
+def set_obstacle():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or type(data.get('active')) is not bool:
+        return jsonify({"error": "Obstaculo invalido"}), 400
+    elevator.set_obstacle(data['active'])
+    return jsonify(elevator.snapshot())
+
+
 @app.post("/api/fault")
 def set_fault():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Corpo JSON invalido"}), 400
     name = data.get("name")
-    active = bool(data.get("active", False))
+    active = data.get("active")
+    if not isinstance(name, str) or name not in elevator.faults or type(active) is not bool:
+        return jsonify({"error": "Avaria invalida"}), 400
     elevator.set_fault(name, active)
     return jsonify(elevator.snapshot())
 
@@ -75,5 +97,16 @@ def reset():
     return jsonify(elevator.snapshot())
 
 
+@app.post("/api/reference")
+def reference():
+    if not elevator.reference():
+        return jsonify({"error": "Referenciacao indisponivel"}), 409
+    return jsonify(elevator.snapshot())
+
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    runtime.start()
+    try:
+        app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
+    finally:
+        runtime.stop()
