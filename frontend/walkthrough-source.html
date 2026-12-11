@@ -1,0 +1,120 @@
+﻿<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E03 - Guia passo a passo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/walkthrough.css') }}">
+</head>
+<body data-page-title="page_walkthrough">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow" data-i18n="learning_mode">MODO DE APRENDIZAGEM E03</p>
+      <h1 data-i18n="walkthrough_title">Como funciona uma viagem</h1>
+    </div>
+    <a class="header-link" href="{{ url_for('index') }}" data-i18n="simulator_link">Voltar ao simulador</a>
+    <nav class="language-switch" role="group" data-i18n-aria="language_selector">
+      <button type="button" data-language="pt" aria-pressed="true">PT</button>
+      <button type="button" data-language="en" aria-pressed="false">EN</button>
+      <button type="button" data-language="es" aria-pressed="false">ES</button>
+    </nav>
+  </header>
+
+  <main class="learning-page">
+    <section class="panel setup-panel">
+      <div>
+        <p class="eyebrow" data-i18n="configure_scenario">CONFIGURAR CENÁRIO</p>
+        <h2 data-i18n="where_cabin">Onde está a cabina?</h2>
+        <p class="muted" data-i18n="scenario_help">Escolhe a posição inicial e o piso onde alguém chama o elevador.</p>
+      </div>
+
+      <div class="setup-fields">
+        <label>
+          <span data-i18n="initial_cabin_position">Posição inicial da cabina</span>
+          <select id="initial-floor">
+            <option value="1" data-i18n="floor_1">Piso 1</option>
+            <option value="2" data-i18n="floor_2">Piso 2</option>
+            <option value="3" data-i18n="floor_3">Piso 3</option>
+            <option value="unknown" data-i18n="unknown_position">Entre pisos / posição desconhecida</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="call_floor_label">Piso da chamada</span>
+          <select id="call-floor">
+            <option value="1" data-i18n="floor_1">Piso 1</option>
+            <option value="2" data-i18n="floor_2">Piso 2</option>
+            <option value="3" data-i18n="floor_3">Piso 3</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="initial_door_state">Estado inicial das portas</span>
+          <select id="initial-door">
+            <option value="closed" data-i18n="closed">Fechadas</option>
+            <option value="open" data-i18n="opened">Abertas</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="safety-options">
+        <legend data-i18n="safety_conditions">Condições de segurança para esta simulação</legend>
+        <label><input type="checkbox" id="safety-emergency" checked> <span data-i18n="emergency_released">Paragem de emergência libertada</span></label>
+        <label><input type="checkbox" id="safety-locks" checked> <span data-i18n="door_interlocks">Encravamentos das portas confirmados</span></label>
+        <label><input type="checkbox" id="safety-sensor" checked> <span data-i18n="sensor_confirms">Sensor confirma a posição da cabina</span></label>
+        <label><input type="checkbox" id="safety-load" checked> <span data-i18n="load_within_limit">Carga dentro do limite</span></label>
+        <label><input type="checkbox" id="safety-drive" checked> <span data-i18n="drive_ready">Motor/variador pronto e sem avaria</span></label>
+      </fieldset>
+
+      <button class="start-walkthrough" id="start-walkthrough" data-i18n="start_sequence">Iniciar sequência</button>
+    </section>
+
+    <section class="walkthrough-layout">
+      <aside class="panel diagram-panel">
+        <div class="diagram-heading">
+          <div>
+            <p class="eyebrow" data-i18n="floor_diagram">ESQUEMA DE PISOS</p>
+            <h2 data-i18n="position_and_call">Posição e chamada</h2>
+          </div>
+          <span id="diagram-direction" class="direction-badge">—</span>
+        </div>
+        <div class="mini-shaft" id="mini-shaft">
+          <div class="mini-floor" data-floor="3"><span data-i18n="floor_3">PISO 3</span><i></i></div>
+          <div class="mini-floor" data-floor="2"><span data-i18n="floor_2">PISO 2</span><i></i></div>
+          <div class="mini-floor" data-floor="1"><span data-i18n="floor_1">PISO 1</span><i></i></div>
+          <div class="mini-car" id="mini-car" data-i18n="car_label">CABINA</div>
+        </div>
+        <div class="diagram-legend">
+          <span><i class="legend-car"></i> <span data-i18n="cabin">Cabina</span></span>
+          <span><i class="legend-call"></i> <span data-i18n="called_floor">Piso chamado</span></span>
+        </div>
+      </aside>
+
+      <section class="panel step-panel" aria-live="polite">
+        <div class="step-progress">
+          <span id="step-counter" data-i18n="ready_to_start">Pronto para começar</span>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+        </div>
+        <div class="step-status" id="step-status" data-i18n="setup_status">CONFIGURA O CENÁRIO</div>
+        <p class="eyebrow" id="step-eyebrow" data-i18n="sequence_heading">SEQUÊNCIA DE FUNCIONAMENTO</p>
+        <h2 id="step-title" data-i18n="follow_cycle">Acompanhe o ciclo da chamada</h2>
+        <p class="step-description" id="step-description">
+          <span data-i18n="step_help">Cada clique mostra uma etapa e explica o que a central de manobra verifica ou comanda.</span>
+        </p>
+        <div class="check-result" id="check-result" hidden></div>
+        <div class="step-actions">
+          <button class="secondary-button" id="restart-walkthrough" data-i18n="restart">Reiniciar</button>
+          <button class="next-button" id="next-step" disabled data-i18n="next_step">Próximo passo</button>
+        </div>
+      </section>
+    </section>
+
+    <p class="learning-note">
+      <strong data-i18n="safety_note_title">Nota de segurança:</strong>
+      <span data-i18n="safety_note">este é um modelo educativo simplificado. Não substitui dispositivos certificados, esquemas elétricos, normas aplicáveis nem a avaliação de um técnico. Num elevador real, o movimento depende de circuitos de segurança e encravamentos físicos.</span>
+    </p>
+  </main>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/walkthrough.js') }}"></script>
+</body>
+</html>
+

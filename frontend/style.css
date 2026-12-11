@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@layer base {
+  body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #f3f5f4; color: #172f2c; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #d59a50; outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

@@ -1,0 +1,5 @@
+﻿body { background:#f3f5f4; color:#172f2c; font-family:Inter,system-ui,sans-serif; }
+.topbar { background:#214c3d; border:0; height:auto; min-height:88px; }
+.panel { border:1px solid #dce6e2; border-radius:16px; box-shadow:0 8px 32px rgba(27,61,52,.05); }
+.eyebrow { color:#719184; } .topbar .eyebrow { color:#b8d7c6; }
+.header-link, .language-switch, button, select { border-radius:8px; }
