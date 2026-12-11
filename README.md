@@ -5,17 +5,17 @@ pisos. O projeto inclui chamadas de cabina e de piso, controlo de portas, verifi
 de segurança simuladas, avarias, histórico detalhado e um guia interativo passo a passo.
 A interface está disponível em português, inglês e espanhol.
 
-Esta versão é exclusivamente virtual. Não controla hardware real e não é um sistema de
-segurança. A futura integração com Raspberry Pi e Pico, para uma pequena maquete de
-baixa tensão, ainda não foi implementada.
+A central é virtual e não controla máquinas de elevação. Opcionalmente, pode enviar
+estados a uma bancada de sete LEDs por USB através de um Pico. A integração e as
+condições virtuais não constituem um sistema de segurança.
 
 ## Requisitos
 
 - Windows e Python 3.12 (ou versão compatível).
-- Dependências Python listadas em `requirements.txt` (Flask).
+- Dependências Python listadas em `requirements.txt` (Flask e PySerial 3.5).
 - Navegador moderno.
 
-O Raspberry Pi, os Pico e os sensores não são necessários para executar o simulador.
+O Raspberry Pi, o Pico e os sensores não são necessários para executar o simulador.
 O comando `py` não está disponível em todos os computadores; os comandos abaixo usam
 diretamente o executável Python instalado.
 
@@ -98,6 +98,16 @@ O guia passo a passo continua a usar o JavaScript e CSS existentes.
 
 A página educativa de manutenção está disponível em `/manutencao`. O guia é
 montado em React e mantém a lógica JavaScript existente para a sequência didática.
+
+## Bancada USB opcional
+
+A ligação ao Pico começa desligada. O utilizador relatou testes anteriores da
+bancada de LEDs, mas o firmware e a integração deste projeto ainda não foram testados
+fisicamente nesta implementação. Antes de usar, consulta [integração Pico](docs/PICO_INTEGRATION.md),
+[protocolo](docs/SERIAL_PROTOCOL.md) e [pinout](docs/HARDWARE_PINOUT.md). Não instalar
+`main.py` sem verificar e guardar os ficheiros existentes na placa. Na página de
+manutenção, atualiza a lista de portas, seleciona a porta e clica em **Ligar**.
+O estado confirmado representa a resposta do firmware, não uma medição elétrica.
 
 ## Segurança
 

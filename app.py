@@ -3,11 +3,13 @@ from pathlib import Path
 
 from controller.elevator import Elevator
 from controller.runtime import SimulationRuntime
+from hardware.pico_serial import PicoSerial, ports
 
 
 app = Flask(__name__)
 elevator = Elevator()
 runtime = SimulationRuntime(elevator)
+hardware = PicoSerial(elevator.snapshot)
 
 
 @app.get("/")
@@ -33,6 +35,39 @@ def maintenance():
 @app.get("/api/state")
 def get_state():
     return jsonify(elevator.snapshot())
+
+
+@app.get('/api/hardware/status')
+def hardware_status():
+    return jsonify(hardware.status())
+
+
+@app.get('/api/hardware/ports')
+def hardware_ports():
+    try:
+        return jsonify({'ports': ports()})
+    except OSError:
+        return jsonify({'error': 'ports_unavailable'}), 503
+
+
+@app.post('/api/hardware/connect')
+def hardware_connect():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'invalid_request'}), 400
+    try:
+        hardware.connect(data.get('port'), data.get('reconnect', False))
+    except ValueError:
+        return jsonify({'error': 'invalid_request'}), 400
+    except RuntimeError:
+        return jsonify({'error': 'already_active'}), 409
+    return jsonify(hardware.status()), 202
+
+
+@app.post('/api/hardware/disconnect')
+def hardware_disconnect():
+    hardware.disconnect()
+    return jsonify(hardware.status()), 202
 
 
 @app.post("/api/call")
@@ -109,4 +144,5 @@ if __name__ == "__main__":
     try:
         app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
     finally:
+        hardware.stop()
         runtime.stop()

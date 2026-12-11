@@ -9,9 +9,9 @@ uma ideia futura; não afirmes que o hardware está ligado ou testado.
 > Quero continuar o projeto E03, um simulador educativo de elevador de três pisos que
 > pretendo, no futuro, integrar numa pequena maquete com Raspberry Pi 4 e placas Pico.
 > Lê este contexto e o código existente antes de propor alterações. Ajuda-me a avançar
-> gradualmente, começando por confirmar o inventário e decidir uma primeira experiência
-> simples de baixa tensão. O simulador web atual é virtual; ainda não tenho integração
-> física. Faz perguntas quando uma decisão de hardware ou comportamento não estiver
+> gradualmente, começando por confirmar o inventário e as experiências de baixa tensão.
+> A central é virtual e existe uma bancada de LEDs relatada como testada; o novo protocolo
+> USB ainda carece de validação física. Faz perguntas quando uma decisão de hardware ou comportamento não estiver
 > definida e não assumas pinouts, tensões ou modelos que não estejam confirmados.
 
 ## Objetivo
@@ -58,10 +58,16 @@ Funcionalidades existentes:
 Tempos atuais aproximados definidos na lógica: 1,8 s por piso, 1 s para transição das
 portas e 4 s com as portas abertas. São apenas valores demonstrativos.
 
-Não estão implementados: firmware MicroPython, ligação serial ou sem fios aos Pico,
-sensores/atuadores reais, SQLite, histórico persistente, interface para várias cabinas,
-maquete mecânica ou sistema de segurança certificado. O projeto atual não depende de
-Node-RED.
+Foi preparado firmware MicroPython e ligação USB opcional para uma bancada de sete
+LEDs; a nova integração ainda não foi validada fisicamente nesta implementação.
+Não estão implementados comunicação sem fios com Pico, sensores físicos integrados,
+motores, SQLite, histórico persistente, várias cabinas ou sistema de segurança
+certificado. O projeto não depende de Node-RED.
+
+O utilizador confirmou testes anteriores numa bancada de sete LEDs com resistências
+de 1 kΩ: GP2/GP3/GP4 pisos 1/2/3, GP5 subida, GP6 descida, GP7 portas, GP8
+avaria e GND no pino físico 8. COM3 é apenas a porta observada, configurável. O
+firmware do projeto não foi instalado automaticamente. Ver `docs/PICO_INTEGRATION.md`.
 
 ## Iniciar e testar o simulador no Windows
 
@@ -162,9 +168,8 @@ tensão lógica, alimentação e corrente. Não escolher o sensor só pelo nome 
 - USB serial entre Pi 4 e Pico é uma possível primeira ligação; UART ou Wi-Fi entre
   placas são possibilidades posteriores, ainda não escolhidas.
 
-Manter a aplicação web desacoplada do hardware. Uma futura camada/adaptador de hardware
-deve permitir trocar entre simulação e placa sem espalhar comandos GPIO pelo frontend.
-Não adicionar esta arquitetura até o utilizador confirmar a direção.
+Manter a aplicação web desacoplada do hardware. O adaptador USB atual é limitado a
+sinalização e não transfere o controlo da máquina de estados para o Pico.
 
 ## Próximas decisões a esclarecer com o utilizador
 
